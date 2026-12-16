@@ -6,6 +6,7 @@ import pytest
 from docx import Document
 from openpyxl import Workbook
 from pptx import Presentation
+from pptx.util import Inches
 from pypdf import PdfWriter
 
 from gdrive_scoped.extractors import ExtractorRegistry, UnsupportedContentType
@@ -57,6 +58,37 @@ def test_presentation_extraction_preserves_slides_and_speaker_notes() -> None:
     assert "Roadmap" in extracted.text
     assert "Ship the PoC" in extracted.text
     assert "Speaker notes:\nMention the August milestone." in extracted.text
+
+
+def test_presentation_extraction_reads_tables_and_grouped_shapes() -> None:
+    presentation = Presentation()
+    slide = presentation.slides.add_slide(presentation.slide_layouts[5])
+    slide.shapes.title.text = "Product profile"
+    size = (Inches(1), Inches(2), Inches(4), Inches(1))
+    table = slide.shapes.add_table(2, 2, *size).table
+    for row, values in enumerate([("Attribute", "Target"), ("Dosing", "Oral, once daily")]):
+        for column, value in enumerate(values):
+            table.cell(row, column).text = value
+    outer = slide.shapes.add_group_shape()
+    outer.shapes.add_textbox(*size).text_frame.text = "Grouped label"
+    inner = outer.shapes.add_group_shape()
+    inner.shapes.add_textbox(*size).text_frame.text = "Nested label"
+    content = BytesIO()
+    presentation.save(content)
+
+    plan = ExtractorRegistry().plan_for(PPTX_MIME_TYPE)
+    extracted = plan.extractor(content.getvalue())
+
+    assert [(block.location, block.text) for block in extracted.blocks] == [
+        (
+            "slide 1",
+            "Product profile\n"
+            "Attribute\tTarget\n"
+            "Dosing\tOral, once daily\n"
+            "Grouped label\n"
+            "Nested label",
+        )
+    ]
 
 
 def test_word_extraction_preserves_sections_and_tables() -> None:

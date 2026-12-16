@@ -49,6 +49,8 @@ These constraints are part of the design, not incidental implementation details.
 - Google Workspace exports are capped at 10 MB.
 - CSV export of a Google Sheet returns one sheet; export XLSX to preserve every sheet.
 - Export Slides as PPTX to preserve slide boundaries and speaker notes.
+- In a PPTX, a table and a group have no text frame of their own: the text is in the table's
+  cells and the group's members. Reading only text frames drops it without an error.
 - Google Docs Markdown export does not include comments or suggestions.
 - Check download capability and report unsupported or restricted content explicitly.
 
