@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Slide tables and grouped shapes are read
+
+- Text in a PPTX or Google Slides table, or inside grouped shapes, is now part of the slide's
+  text. It used to be dropped with nothing to say so, so a deck made of tables came back as
+  its slide titles. Table rows are tab-separated lines, as in Word documents. Text inside
+  charts and SmartArt is still not read.
+
 ### The Drive location is measured, not configured — **breaking**
 
 - The Drive Location is read from the Configured Root Folder's own `driveId` instead of being
