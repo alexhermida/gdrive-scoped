@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.8.1 — slide tables are read
 
 ### Slide tables and grouped shapes are read
 
@@ -8,6 +8,8 @@
   text. It used to be dropped with nothing to say so, so a deck made of tables came back as
   its slide titles. Table rows are tab-separated lines, as in Word documents. Text inside
   charts and SmartArt is still not read.
+
+## v0.8.0 — the Drive location is measured
 
 ### The Drive location is measured, not configured — **breaking**
 
